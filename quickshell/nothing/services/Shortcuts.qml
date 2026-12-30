@@ -151,7 +151,15 @@ Singleton {
                 { keys: ["SUPER", "SHIFT", "P"], label: "Play or pause" },
                 { keys: ["SUPER", "SHIFT", "N"], label: "Next track" },
                 { keys: ["SUPER", "SHIFT", "B"], label: "Previous track" },
-                { keys: ["SUPER", "SHIFT", "M"], label: "Mute" }
+                { keys: ["SUPER", "SHIFT", "M"], label: "Mute" },
+                { keys: ["ALT", "Space"], label: "Play or pause" },
+                { keys: ["ALT", "Next"], label: "Next track" },
+                { keys: ["ALT", "Prior"], label: "Previous track" },
+                { keys: ["ALT", "Left"], label: "Previous track (left arrow)" },
+                { keys: ["ALT", "XF86AudioNext"], label: "Next track (media key)" },
+                { keys: ["ALT", "XF86AudioPrev"], label: "Previous track (media key)" },
+                { keys: ["ALT", "M"], label: "Mute / unmute speaker" },
+                { keys: ["ALT", "SHIFT", "M"], label: "Mute / unmute microphone" }
             ]
         }
     ]

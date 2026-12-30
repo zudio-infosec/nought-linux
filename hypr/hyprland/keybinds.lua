@@ -342,7 +342,12 @@ hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("playerctl previous"),   { lo
 -- focused and do not leak text into a focused app.
 hl.bind("ALT + Space", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("ALT + Next",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
+hl.bind("ALT + Prior", hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 hl.bind("ALT + Left",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+-- Media-key equivalents, for keyboards whose NEXT/PREVIOUS keys are
+-- XF86AudioNext / XF86AudioPrev rather than the Page Up/Down names.
+hl.bind("ALT + XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),     { locked = true })
+hl.bind("ALT + XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 -- SUPER press-release alone: opens the launcher. release=true is what
 -- actually restricts this to a lone tap - without it (0.57 regression)
