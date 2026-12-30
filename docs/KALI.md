@@ -46,6 +46,8 @@ have not had the same level of testing.
   instead of empty matrix cells.
 - Clipboard pins persisted in `config.json`.
 - Brightness slot added to the right bar.
+- `SUPER+W` browser launch fixed; `ALT+Space`, `ALT+Next`, `ALT+Left`
+  and `ALT+M` media binds added (mic mute on `ALT+SHIFT+M`).
 - Generated Hypr settings are shipped as defaults and not overwritten on
   re-run.
 - Public default config blanks personal `quickNotes` and `galaxyPins`.
