@@ -21,6 +21,9 @@ Singleton {
     // as in the other rice.
     readonly property int gammaLowerLimit: 25
     property int gamma: 100
+    readonly property real gammaNorm: available
+        ? Math.max(0, Math.min(1, (gamma - gammaLowerLimit) / (100 - gammaLowerLimit)))
+        : 0
     signal gammaAdjusted()
 
     readonly property int fromMin: root.parseTime(Config.nightFrom)

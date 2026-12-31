@@ -62,6 +62,8 @@ PanelWindow {
         { icon: GlobalState.desktopEditOpen ? "󰄬" : "󰏫",
           label: GlobalState.desktopEditOpen ? "Done editing" : "Edit Desktop",
           run: () => { GlobalState.desktopEditOpen = !GlobalState.desktopEditOpen; } },
+        { icon: "󰗜", label: "Arrange free",
+          run: () => { GlobalState.desktopEditOpen = false; GlobalState.widgetsEditing = true; } },
         { icon: "󰐕", label: "Add widget or app",
           run: () => { GlobalState.closeAll(); GlobalState.launcherNothingOpen = true; } },
         { sep: true },

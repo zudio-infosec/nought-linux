@@ -125,9 +125,18 @@ ShellRoot {
     }
 
     // One widget set per screen, like the Glyph Matrix.
+    // While arranging, the free-grid window replaces the column so the
+    // two cannot overlap or steal input from each other.
     Variants {
-        model: Config.showDesktopWidgets ? Quickshell.screens : []
+        model: (Config.showDesktopWidgets && !GlobalState.widgetsEditing)
+            ? Quickshell.screens : []
         Desktop {}
+    }
+
+    Variants {
+        model: (Config.showDesktopWidgets && GlobalState.widgetsEditing)
+            ? Quickshell.screens : []
+        DesktopFree {}
     }
 
     // Essential Apps live in their own column on the right, so the
@@ -336,6 +345,16 @@ ShellRoot {
         function toggle(): void { GlobalState.controlCenterOpen = !GlobalState.controlCenterOpen; }
         function open(): void { GlobalState.controlCenterOpen = true; }
         function hide(): void { GlobalState.controlCenterOpen = false; }
+    }
+
+    // Desktop widget free placement. `qs ipc call widgets arrange` opens
+    // the grid; done/toggle exit it. The launcher's Open grid button uses
+    // the same state.
+    IpcHandler {
+        target: "widgets"
+        function arrange(): void { GlobalState.widgetsEditing = true; }
+        function done(): void { GlobalState.widgetsEditing = false; }
+        function toggle(): void { GlobalState.widgetsEditing = !GlobalState.widgetsEditing; }
     }
 
     IpcHandler {

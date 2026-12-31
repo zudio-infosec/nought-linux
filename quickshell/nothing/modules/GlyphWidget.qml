@@ -122,7 +122,13 @@ PanelWindow {
             // dots stay white even on the light theme. Following
             // `on` painted them black on black.
             onColor: NightLight.active ? "#e8a070" : "#ffffff"
-            offOpacity: NightLight.active ? 0.10 : 0.18
+            // Louder means fuller dots and fewer dim ones. Both are scaled
+            // by the same normalized level, so a 150% ceiling reaches full
+            // glow at 150% and a 100% ceiling is full at 100% - they share
+            // one scale instead of the old hardcoded 0.30 slope.
+            fill: 0.45 + 0.45 * Audio.normalizedVolume
+            offOpacity: (NightLight.active ? 0.10 : 0.18)
+                * (1 - 0.45 * Audio.normalizedVolume)
         }
 
         MouseArea {

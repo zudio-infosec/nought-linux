@@ -101,7 +101,7 @@ Singleton {
     function reading(id: string): real {
         switch (id) {
         case "battery": return Batt.present ? Batt.fraction : 0;
-        case "volume":  return Audio.muted ? 0 : Audio.volume;
+        case "volume":  return Audio.muted ? 0 : Audio.normalizedVolume;
         case "cpu":     return Sys.cpu;
         case "ram":     return Sys.ram;
         // Logarithmic: the interesting range spans four orders of
@@ -280,10 +280,10 @@ Singleton {
         target: Audio
         enabled: root.wants("volume")
         function onVolumeChanged(): void {
-            root.raise("volume", Audio.muted ? 0 : Audio.volume);
+            root.raise("volume", Audio.muted ? 0 : Audio.normalizedVolume);
         }
         function onMutedChanged(): void {
-            root.raise("volume", Audio.muted ? 0 : Audio.volume);
+            root.raise("volume", Audio.muted ? 0 : Audio.normalizedVolume);
         }
     }
 

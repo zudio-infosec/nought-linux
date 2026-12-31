@@ -73,6 +73,11 @@ Singleton {
     // buttons without a hover and let their tiles be dragged to reorder.
     property bool desktopEditOpen: false
 
+    // Free-grid arrangement. While on, the desktop layer takes input and
+    // widgets can be dragged and resized anywhere on the screen; the
+    // normal column is hidden. Set false to exit.
+    property bool widgetsEditing: false
+
     property string netPanel: ""
     property bool audioPanel: false
     property bool lightPanel: false
@@ -117,6 +122,7 @@ Singleton {
     }
 
     function closeAll(): void {
+        widgetsEditing = false;
         launcherNothingOpen = false;
         lockPreview = false;
         settingsOpen = false;

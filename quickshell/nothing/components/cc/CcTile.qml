@@ -104,9 +104,9 @@ Loader {
     Component {
         id: soundTile
         Toggle {
-            icon: Audio.muted ? "󰝟" : (Audio.volume > 0.5 ? "󰕾" : "󰖀")
+            icon: Audio.muted ? "󰝟" : (Audio.normalizedVolume > 0.5 ? "󰕾" : "󰖀")
             title: "Sound"
-            subtitle: Audio.muted ? "muted" : (Math.round(Audio.volume * 100) + "%")
+            subtitle: Audio.muted ? "muted" : (Math.round((Audio.audio?.volume ?? 0) * 100) + "%")
             active: !Audio.muted
             onToggled: if (Audio.audio) Audio.audio.muted = !Audio.audio.muted
             onSecondary: slot.cc.expand("audio")
@@ -119,7 +119,7 @@ Loader {
             icon: Brightness.extraDim
                 ? "󰖔" : (Brightness.value > 0.5 ? "󰃠" : "󰃞")
             title: "Light"
-            subtitle: Math.round(Brightness.combined * 100) + "%"
+            subtitle: Math.round(Brightness.value * 100) + "%"
             // Brightness has no off. The tile stays lit and both buttons
             // open the slider, because that is the only thing to do here.
             active: true

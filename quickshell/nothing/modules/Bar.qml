@@ -230,7 +230,7 @@ PanelWindow {
         onSecondary: GlobalState.toggleLauncher()
         onScrolled: (d) => {
             if (!Audio.audio) return;
-            Audio.audio.volume = Math.max(0, Math.min(1, Audio.audio.volume + d * 0.05));
+            Audio.setVolume(Audio.audio.volume + d * 0.05);
         }
 
         Repeater {

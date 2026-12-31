@@ -617,24 +617,51 @@ Singleton {
         root.save();
     }
 
-    // The desktop column and the lock screen column share one set of
-    // operations; `key` names which list ("widgets" or "lockWidgets").
-    // Untyped on purpose: callers omit `key`, and a typed string
-    // parameter would receive "undefined" rather than undefined.
+    // Desktop widgets are placed on a grid and stored as cells
+    // ({ id, col, row, w, locked }); the lock-screen column is still an
+    // ordered list of ids. Helpers accept both so an older config keeps
+    // working until the migration below runs.
+    function isCell(x): bool {
+        return x !== null && typeof x === "object" && !Array.isArray(x);
+    }
+
+    function widgetCell(id, key) {
+        const list = a[key || "widgets"] ?? [];
+        return list.find(x => isCell(x) ? x.id === id : x === id) ?? null;
+    }
+
     function hasWidget(id, key) {
-        return (a[key || "widgets"] ?? []).includes(id);
+        return root.widgetCell(id, key) !== null;
+    }
+
+    function freeRow() {
+        const list = a.widgets ?? [];
+        if (list.length === 0) return 0;
+        if (!isCell(list[0])) return 0;
+        return Math.max(0, ...list.map(w => w?.row ?? 0)) + 12;
     }
 
     function addWidget(id, key) {
         const k = key || "widgets";
         if (!id || root.hasWidget(id, k)) return;
-        a[k] = (a[k] ?? []).concat([id]);
+        if (k === "lockWidgets") {
+            a[k] = (a[k] ?? []).concat([id]);
+        } else {
+            const cell = {
+                id: id,
+                col: 0,
+                row: root.freeRow(),
+                w: WidgetRegistry.meta(id)?.size === "small" ? 1 : 2,
+                locked: false
+            };
+            a[k] = (a[k] ?? []).concat([cell]);
+        }
         root.save();
     }
 
     function removeWidget(id, key) {
         const k = key || "widgets";
-        a[k] = (a[k] ?? []).filter(x => x !== id);
+        a[k] = (a[k] ?? []).filter(x => isCell(x) ? x.id !== id : x !== id);
         root.save();
     }
 
@@ -643,13 +670,50 @@ Singleton {
         else root.addWidget(id, key);
     }
 
+    // Position and width come back from the desktop after a drag. The
+    // whole list is reassigned rather than mutated in place: QML does not
+    // see a change inside an existing object, so the widget would move on
+    // screen and then snap back on the next reload.
+    function placeWidget(id, col, row, w, key) {
+        const k = key || "widgets";
+        if (k === "lockWidgets") return;
+        const list = (a[k] ?? []).map(x => {
+            if (!isCell(x) || x.id !== id) return x;
+            return {
+                id: x.id,
+                col: Math.max(0, col),
+                row: Math.max(0, row),
+                w: Math.max(1, w),
+                locked: x.locked === true
+            };
+        });
+        a[k] = list;
+        root.save();
+    }
+
+    function setWidgetLocked(id, locked, key) {
+        const k = key || "widgets";
+        if (k === "lockWidgets") return;
+        a[k] = (a[k] ?? []).map(x => {
+            if (!isCell(x) || x.id !== id) return x;
+            return {
+                id: x.id,
+                col: x.col,
+                row: x.row,
+                w: x.w,
+                locked: !!locked
+            };
+        });
+        root.save();
+    }
+
     // Picking a face swaps it in, it does not stack a second one.
     //
     // Choosing "Clock, dial" when the Ndot clock was already there used to
     // leave you with two clocks, which is never what picking a different
-    // face means. Only one widget of a family sits in a column, and the
-    // replacement takes the place the old one held, so the column does not
-    // reshuffle under a change of mind.
+    // face means. Only one widget of a family sits on the desktop, and the
+    // replacement takes the place the old one held, so the desktop does
+    // not reshuffle under a change of mind.
     function chooseWidget(id, key) {
         const k = key || "widgets";
         if (!id) return;
@@ -661,11 +725,31 @@ Singleton {
         const list = (a[k] ?? []).slice();
         const at = group === ""
             ? -1
-            : list.findIndex(x => WidgetRegistry.group(x) === group);
-        if (at >= 0)
-            list[at] = id;
-        else
+            : list.findIndex(x => isCell(x) ? WidgetRegistry.group(x.id) === group : x === id);
+        if (at >= 0) {
+            if (isCell(list[at])) {
+                const old = list[at];
+                list[at] = {
+                    id: id,
+                    col: old.col,
+                    row: old.row,
+                    w: old.w,
+                    locked: old.locked === true
+                };
+            } else {
+                list[at] = id;
+            }
+        } else if (k === "lockWidgets") {
             list.push(id);
+        } else {
+            list.push({
+                id: id,
+                col: 0,
+                row: root.freeRow(),
+                w: WidgetRegistry.meta(id)?.size === "small" ? 1 : 2,
+                locked: false
+            });
+        }
         a[k] = list;
         root.save();
     }
@@ -673,6 +757,11 @@ Singleton {
     function moveWidget(index, delta, key) {
         const k = key || "widgets";
         const list = (a[k] ?? []).slice();
+        if (list.length === 0) return;
+        // A free grid has no list order; positions are the layout. The
+        // launcher's reorder control is only meaningful for the plain
+        // lock-screen list.
+        if (isCell(list[0])) return;
         const to = index + delta;
         if (to < 0 || to >= list.length) return;
         const [item] = list.splice(index, 1);
@@ -1179,17 +1268,27 @@ Singleton {
             console.info("Config: glyph widget moved to Glyph Matrix");
         }
 
-        // Widgets were briefly cells on a free grid. That is undone:
-        // they stack in a column again, so only the order survives, taken
-        // from how far down the screen each one had been dropped.
-        if (widgets.length > 0 && typeof widgets[0] === "object") {
-            a.widgets = widgets
-                .slice()
-                .sort((x, y) => (x?.row ?? 0) - (y?.row ?? 0))
-                .map(w => w?.id ?? "")
-                .filter(id => id !== "");
+        // Widgets were briefly cells on a free grid; if an older config still
+        // has the plain ordered list, rebuild that same column as grid
+        // cells so the user's existing order and spacing are kept.
+        if (widgets.length > 0 && typeof widgets[0] === "string") {
+            let row = 0;
+            a.widgets = widgets.map(id => {
+                const cell = {
+                    id: id,
+                    col: 0,
+                    row: row,
+                    w: WidgetRegistry.meta(id)?.size === "small" ? 1 : 2,
+                    locked: false
+                };
+                // The old column stacked by natural height. Nine rows of
+                // the fine grid is roughly what that spacing came out to,
+                // and it keeps the taller tiles off each other.
+                row += 9;
+                return cell;
+            });
             root.save();
-            console.info("Config: widgets back to an ordered column");
+            console.info("Config: widgets migrated to grid cells");
         }
     }
 
@@ -1289,12 +1388,17 @@ Singleton {
             property bool showDesktopWidgets: true
 
             // Desktop widgets and where they sit, as cells of a logical
-            // fixed-size grid (see Desktop.qml). Heights stay natural:
+            // fixed-size grid (see DesktopFree.qml). Heights stay natural:
             // the media tile grows with the number of players and the
             // system tile with zram and swap, so only the anchor and the
             // width in columns are stored.
             // Known identifiers: date, weather, clock, media, system, calendar.
-            property var widgets: ["date", "weather", "clock", "media"]
+            property var widgets: [
+                { id: "date",    col: 0, row: 0,  w: 2, locked: false },
+                { id: "weather", col: 0, row: 6,  w: 2, locked: false },
+                { id: "clock",   col: 0, row: 12, w: 2, locked: false },
+                { id: "media",   col: 0, row: 20, w: 2, locked: false }
+            ]
             // Widgets on the lock screen, right column, read-only there.
             property var lockWidgets: ["weather", "media"]
 

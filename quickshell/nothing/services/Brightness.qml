@@ -18,7 +18,9 @@ Singleton {
     readonly property real split: 0.3
     readonly property real hwFloor: 0.01
     readonly property bool extraDim: NightLight.available && NightLight.gamma < 100
-    readonly property real combined: {
+    readonly property real normalizedBrightness: {
+        return Math.max(0, Math.min(1, (root.value - root.hwFloor) / (1 - root.hwFloor)));
+    }
         if (!NightLight.available)
             return root.value;
         if (NightLight.gamma < 100) {

@@ -304,13 +304,17 @@ hl.bind(mainMod .. " + code:82", function() zoom(-0.3) end, { repeating = true }
 hl.bind(mainMod .. " + code:86", function() zoom(0.3) end,  { repeating = true })
 
 --## Media
+-- Media keys and the ALT media shortcuts share one ceiling. Some
+-- software already sits at 150%; without -l here, a plain `wpctl
+-- set-volume 5%+` can quietly refuse to go further, which is why the
+-- glyph looked pinned at 100% while the number said 150%.
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 2%+"),
     { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"),
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 2%-"),
     { locked = true, repeating = true })
 hl.bind("XF86AudioMute",    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),   { locked = true })
 hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
-hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),   { locked = true })
+hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
 hl.bind("ALT + M",   hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
 -- Mic mute moved off ALT+M so the speaker mute owns that combo.
 hl.bind("ALT + SHIFT + M", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
@@ -337,13 +341,17 @@ hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("playerctl play-pause"), { lo
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("playerctl next"),       { locked = true })
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 -- Extra media shortcuts, exactly as requested: ALT+Space play/pause,
--- ALT+Next next track, ALT+Previous/ALT+Left previous track, ALT+M
--- speaker mute/unmute. All are locked so they work while a window is
--- focused and do not leak text into a focused app.
+-- ALT+Next/ALT+Right next track, ALT+Prior/ALT+Left previous track,
+-- ALT+Up/ALT+Down volume, ALT+M speaker mute/unmute. All are locked so
+-- they work while a window is focused and do not leak text into a
+-- focused app.
 hl.bind("ALT + Space", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("ALT + Next",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
 hl.bind("ALT + Prior", hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 hl.bind("ALT + Left",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+hl.bind("ALT + Right", hl.dsp.exec_cmd("playerctl next"),        { locked = true })
+hl.bind("ALT + Up",    hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true })
+hl.bind("ALT + Down",  hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true })
 -- Media-key equivalents, for keyboards whose NEXT/PREVIOUS keys are
 -- XF86AudioNext / XF86AudioPrev rather than the Page Up/Down names.
 hl.bind("ALT + XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),     { locked = true })

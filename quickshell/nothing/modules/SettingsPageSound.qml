@@ -27,10 +27,10 @@ SettingsPage {
             Layout.fillWidth: true
             visible: Audio.audio !== null
             icon: Audio.muted ? "󰝟" : "󰕾"
-            value: Audio.volume
+            value: Audio.normalizedVolume
             accent: Audio.muted ? Theme.c.onFaint : Theme.c.on
             onIconClicked: if (Audio.audio) Audio.audio.muted = !Audio.audio.muted
-            onMoved: (v) => { if (Audio.audio) Audio.audio.volume = v; }
+            onMoved: (v) => { if (Audio.audio) Audio.setVolume(v); }
         }
 
         SettingRow {

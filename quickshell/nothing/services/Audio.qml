@@ -15,10 +15,33 @@ Singleton {
     readonly property string moveScript:
         Quickshell.shellPath("../../scripts/move-sink-inputs.sh")
 
-    readonly property var sink: Pipewire.defaultAudioSink
+    readonly property string sink: Pipewire.defaultAudioSink
     readonly property var audio: sink?.audio ?? null
     readonly property real volume: audio?.volume ?? 0
     readonly property bool muted: audio?.muted ?? false
+
+    // The mixer can be pushed above 100% (this rice's media keys allow
+    // 150%). Every gauge, OSD and glyph must divide by the real ceiling,
+    // not by 1, otherwise a 150% ceiling pins the animation at 100%
+    // while the number says 150%. `observedMax` learns the ceiling the
+    // first time the volume is pushed above 100%; before that it is 1.0,
+    // which is correct for a machine whose real maximum is 100%.
+    property real observedMax: 1.0
+    readonly property real maxVolume: Math.max(1.0, observedMax)
+    readonly property real normalizedVolume: muted
+        ? 0
+        : Math.max(0, Math.min(1, (audio?.volume ?? 0) / maxVolume))
+
+    Timer {
+        interval: 500
+        running: true
+        repeat: true
+        onTriggered: {
+            const v = root.audio?.volume ?? 0;
+            if (v > 1.0)
+                root.observedMax = Math.max(1.5, v);
+        }
+    }
 
     readonly property var source: Pipewire.defaultAudioSource
     readonly property var mic: source?.audio ?? null
@@ -101,6 +124,15 @@ Singleton {
     function toggleMic(): void {
         if (root.mic)
             root.mic.muted = !root.mic.muted;
+    }
+
+    // Set the output volume without inventing a 100% ceiling. The mixer
+    // may allow 150%; gauges divide by maxVolume, and this clamps only to
+    // that ceiling.
+    function setVolume(v: real): void {
+        if (!root.audio)
+            return;
+        root.audio.volume = Math.max(0, Math.min(root.maxVolume, v));
     }
 
     function appName(node): string {

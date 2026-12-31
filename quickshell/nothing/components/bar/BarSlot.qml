@@ -581,20 +581,21 @@ Loader {
     Component {
         id: volumePart
         BarStat {
-            icon: Audio.muted ? "󰝟" : (Audio.volume > 0.5 ? "󰕾" : "󰖀")
-            value: Math.round(Audio.volume * 100) + "%"
-            valueHint: "100%"
+            icon: Audio.muted ? "󰝟" : (Audio.normalizedVolume > 0.5 ? "󰕾" : "󰖀")
+            // Show the mixer's own number (it may legitimately say 150%),
+            // but hint the real ceiling so 150/150 and 100/100 both read
+            // as full.
+            value: Math.round((Audio.audio?.volume ?? 0) * 100) + "%"
+            valueHint: Math.round(Audio.maxVolume * 100) + "% max"
             accent: Audio.muted ? Theme.c.red : Theme.c.on
             onActivated: if (Audio.audio) Audio.audio.muted = !Audio.audio.muted
             onSecondary: GlobalState.openAudio(slot.anchorX())
             onScrolled: (d) => {
                 if (!Audio.audio) return;
-                Audio.audio.volume =
-                    Math.max(0, Math.min(1, Audio.audio.volume + d * 0.05));
+                Audio.setVolume(Audio.audio.volume + d * 0.05);
             }
         }
     }
-
     // ── Brightness ───────────────────────────────────────────────────
     // The screen keys already reach Brightness; this is the visible
     // controller. Click opens the slider flyout, scroll steps the backlight
@@ -602,13 +603,15 @@ Loader {
     Component {
         id: lightPart
         BarStat {
-            icon: Brightness.extraDim ? "󰖔" : (Brightness.combined > 0.5 ? "󰃠" : "󰃞")
-            value: Math.round(Brightness.combined * 100) + "%"
-            valueHint: "100%"
+            icon: Brightness.extraDim ? "󰖔" : (Brightness.value > 0.5 ? "󰃠" : "󰃞")
+            // Backlight only: it can always reach 100%. Night Light is a
+            // separate control in the flyout, not a second ceiling here.
+            value: Math.round(Brightness.value * 100) + "%"
+            valueHint: "100% backlight"
             accent: Brightness.extraDim ? Theme.c.red : Theme.c.on
             onActivated: GlobalState.openLight(slot.anchorX())
-            onScrolled: (d) => Brightness.setCombined(
-                Math.max(0, Math.min(1, Brightness.combined + d * 0.05)))
+            onScrolled: (d) => Brightness.set(
+                Math.max(0, Math.min(1, Brightness.value + d * 0.05)))
         }
     }
 

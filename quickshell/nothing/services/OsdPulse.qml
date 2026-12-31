@@ -25,12 +25,12 @@ Singleton {
     readonly property bool muted: Audio.muted
     readonly property real level: {
         if (root.mode === "volume")
-            return root.muted ? 0 : Audio.volume;
+            return root.muted ? 0 : Audio.normalizedVolume;
         if (root.mode === "keyboard")
             return Brightness.kbdValue;
         if (root.mode === "charge")
             return root.charge;
-        return Brightness.combined;
+        return Brightness.value;
     }
 
     Behavior on display {

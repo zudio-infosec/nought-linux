@@ -61,7 +61,7 @@ does not carry.
 | Lock screen | The dot matrix receives only digits/colon; AM/PM is a normal text label beside it. This removes the two empty matrix cells that appeared for `h:mm a`. |
 | Clipboard | Pinned entries persist in `~/.config/nothing/config.json`; launcher and edge island show pin/remove/clear controls. |
 | Bar | Added a `light` brightness slot (click for slider, scroll to change) in the right bar. |
-| Keybinds | Fixed `SUPER+W` so it passes a space before the browser command. Added `ALT+Space` play/pause, `ALT+Next` / `ALT+XF86AudioNext` next track, `ALT+Prior` / `ALT+Left` / `ALT+XF86AudioPrev` previous track, and `ALT+M` speaker mute/unmute. Mic mute moved to `ALT+SHIFT+M`. |
+| Keybinds | Fixed `SUPER+W` so it passes a space before the browser command. Added `ALT+Space` play/pause, `ALT+Next` / `ALT+Right` / `ALT+XF86AudioNext` next track, `ALT+Prior` / `ALT+Left` / `ALT+XF86AudioPrev` previous track, `ALT+Up` / `ALT+Down` volume, and `ALT+M` speaker mute/unmute. Mic mute moved to `ALT+SHIFT+M`. |
 | Hypr settings | Generated `input.lua`, `layout.lua`, `accent.lua` and `keybind-overrides.lua` are shipped as defaults; the installer copies them only if they do not already exist, so later Settings edits survive. |
 | Defaults | `config/nothing/config.json` ships with the light bar slot and the `Asia/Karachi` / `h:mm a` clock settings. Personal scratchpad text and MAC-keyed galaxy pins are blanked in the public copy. |
 | Secrets | The old `quickNotes` value (an API key) and `galaxyPins` MAC key are not included in this repo. Re-add them in Settings if you still use them. |
@@ -74,6 +74,8 @@ does not carry.
 - `ALT+Next` - next track
 - `ALT+Prior` - previous track (keyboard Previous / Page Up name)
 - `ALT+Left` - previous track (left arrow)
+- `ALT+Right` - next track (right arrow)
+- `ALT+Up` / `ALT+Down` - volume up / down
 - `ALT+XF86AudioNext` / `ALT+XF86AudioPrev` - next/previous on keyboards
   whose media keys use the XF86 audio names
 - `ALT+M` - mute/unmute the speaker
@@ -81,8 +83,8 @@ does not carry.
 
 Hyprland does not accept `Previous` as a key name; it accepted `Prior`.
 That is why the cheatsheet lists `ALT+Prior` and `ALT+Left` for the
-previous-track action. `ALT+Next` and the `XF86AudioNext` media key are
-both bound.
+previous-track action. `ALT+Right` and the `XF86AudioNext` media key are
+both bound to next track.
 
 The `SUPER+/` cheatsheet now lists these under System, including the
 media-key variants and the microphone mute moved to `ALT+SHIFT+M`.

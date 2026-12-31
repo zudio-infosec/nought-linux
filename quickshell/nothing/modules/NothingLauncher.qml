@@ -395,6 +395,34 @@ PanelWindow {
                         }
                     }
 
+                    RowLayout {
+                        Layout.fillWidth: true
+                        visible: !win.onLock
+                        spacing: Theme.px(10)
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+                            NText { text: "Arrange free" }
+                            NText {
+                                Layout.fillWidth: true
+                                text: "Drag tiles anywhere, resize from the edge, lock to pin"
+                                color: Theme.c.onDim
+                                font.pixelSize: Theme.f.tiny
+                                elide: Text.ElideRight
+                            }
+                        }
+
+                        NPillButton {
+                            text: "Open grid"
+                            enabled: Config.widgets.length > 0 && Config.showDesktopWidgets
+                            onClicked: {
+                                win.close()
+                                GlobalState.widgetsEditing = true
+                            }
+                        }
+                    }
+
                     // The Lock tab's footer: see the result without locking.
                     NPillButton {
                         visible: win.onLock
