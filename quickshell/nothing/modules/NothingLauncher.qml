@@ -416,7 +416,7 @@ PanelWindow {
                         NPillButton {
                             text: "Open grid"
                             enabled: Config.widgets.length > 0 && Config.showDesktopWidgets
-                            onClicked: {
+                            onActivated: {
                                 win.close()
                                 GlobalState.widgetsEditing = true
                             }

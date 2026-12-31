@@ -19,12 +19,37 @@ local function fileExists(path)
     return true
 end
 
--- Clone: parent of hypr/ has quickshell/. Installed: parent is ~/.config.
+-- Clone: parent of hypr/ has quickshell/. Installed: parent is ~/.config,
+-- but hypr/ also lives directly under ~/.config, so the shell can be at
+-- ~/.config/quickshell/nothing. Check both, then NOTHING_ROOT, then the
+-- directory this file sits in. Guessing wrong leaves Hyprland running
+-- with no shell at all (blank screen, bare cursor), so every candidate
+-- is tried before asserting.
 local parent = HYPR_DIR:match("^(.*)/[^/]+$")
-if fileExists(parent .. "/quickshell/nothing/shell.qml") then
-    ROOT = parent
-else
-    ROOT = os.getenv("NOTHING_ROOT") or parent
+local candidates = {
+    parent,                                  -- clone: <root>/hypr/hyprland.lua
+    (os.getenv("NOTHING_ROOT") or ""),        -- set by the session launcher
+    (os.getenv("HOME") or "") .. "/.config",  -- installed: ~/.config/quickshell/nothing
+    parent .. "/..",                         -- last resort: normalize
+}
+ROOT = nil
+for _, root in ipairs(candidates) do
+    if root ~= "" and fileExists(root .. "/quickshell/nothing/shell.qml") then
+        ROOT = root
+        break
+    end
+end
+if not ROOT then
+    -- Last chance: the installed shell is a known path even if the rest
+    -- of the tree moved. This is the one that matters for a plain
+    -- "Hyprland" login that never sets NOTHING_ROOT. Prefer ~/.config
+    -- (the live, edited copy) over the older full clone in ~/.hypr_nothing.
+    local home = os.getenv("HOME") or ""
+    if fileExists(home .. "/.config/quickshell/nothing/shell.qml") then
+        ROOT = home .. "/.config"
+    elseif fileExists(home .. "/.hypr_nothing/quickshell/nothing/shell.qml") then
+        ROOT = home .. "/.hypr_nothing"
+    end
 end
 assert(ROOT, "could not locate the rice root; set NOTHING_ROOT")
 shellDir = ROOT .. "/quickshell/nothing"

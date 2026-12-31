@@ -34,7 +34,7 @@ Singleton {
         return pinned.concat(rest);
     }
 
-        readonly property bool available: probe.found
+    readonly property bool available: probe.found
 
     // Decoded image previews (ClipThumb.qml), keyed by cliphist id.
     // Cleared below at startup and whenever an id is freed (remove,

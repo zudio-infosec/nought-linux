@@ -21,6 +21,7 @@ Singleton {
     readonly property real normalizedBrightness: {
         return Math.max(0, Math.min(1, (root.value - root.hwFloor) / (1 - root.hwFloor)));
     }
+    readonly property real combined: {
         if (!NightLight.available)
             return root.value;
         if (NightLight.gamma < 100) {

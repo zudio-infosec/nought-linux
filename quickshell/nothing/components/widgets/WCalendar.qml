@@ -16,8 +16,10 @@ NCard {
     readonly property int firstWeekday: (new Date(year, month, 1).getDay() + 6) % 7
     readonly property bool currentMonth:
         year === Time.now.getFullYear() && month === Time.now.getMonth()
-    readonly property string title: Time.capitalize(
-        new Date(year, month, 1).toLocaleDateString(Time.locale, "MMMM yyyy"))
+    // Time.monthLong is already localised by the shell's own formatter.
+    // The old line also read a locale field that the Time singleton does
+    // not declare, which is what made this file fail to compile.
+    readonly property string title: Time.capitalize(Time.monthLong)
 
     function prev(): void {
         if (month === 0) { month = 11; year -= 1; }

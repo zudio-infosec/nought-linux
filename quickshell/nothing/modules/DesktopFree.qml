@@ -189,7 +189,7 @@ PanelWindow {
         anchors.margins: Theme.px(48)
         icon: "󰄬"
         size: Theme.px(28)
-        onClicked: GlobalState.widgetsEditing = false
+        onActivated: GlobalState.widgetsEditing = false
     }
 
     Repeater {
@@ -347,7 +347,7 @@ PanelWindow {
                 icon: slot.locked ? "󰐮" : "󰐕"
                 size: Theme.px(20)
                 z: 6
-                onClicked: Config.setWidgetLocked(slot.wid, !slot.locked)
+                onActivated: Config.setWidgetLocked(slot.wid, !slot.locked)
             }
         }
     }
