@@ -146,10 +146,10 @@ PanelWindow {
             // keys stay useful on a big screen without mouse juggling.
             const step = (event.key === "Page_Up" || event.key === "Page_Down") ? 6 : 1;
             switch (event.key) {
-            case "Left":  root.nudgeSelected(-step, 0); break;
-            case "Right": root.nudgeSelected(step, 0);  break;
-            case "Up":    root.nudgeSelected(0, -step); break;
-            case "Down":  root.nudgeSelected(0, step);  break;
+            case "Left":  win.nudgeSelected(-step, 0); break;
+            case "Right": win.nudgeSelected(step, 0);  break;
+            case "Up":    win.nudgeSelected(0, -step); break;
+            case "Down":  win.nudgeSelected(0, step);  break;
             default: return;
             }
             event.accepted = true;
@@ -272,7 +272,7 @@ PanelWindow {
 
                 onClicked: (mouse) => {
                     if (mouse.button !== Qt.LeftButton) return;
-                    root.selectedIndex = slot.index;
+                    win.selectedIndex = slot.index;
                 }
 
                 cursorShape: grip.drag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
