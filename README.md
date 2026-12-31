@@ -59,7 +59,7 @@ does not carry.
 | Recording output | Stopping a recording prints the saved file path (`Saved: ...`) when the file exists. |
 | Clock | `services/Time.qml` exposes a 12/24-hour formatter, IANA time zone, and separate `digits` + `period` values. Bar, desktop clocks, lock screen and session menu use them. |
 | Lock screen | The dot matrix receives only digits/colon; AM/PM is a normal text label beside it. This removes the two empty matrix cells that appeared for `h:mm a`. |
-| Clipboard | Pinned entries persist in `~/.config/nothing/config.json`; launcher and edge island show pin/remove/clear controls. |
+| Clipboard | Pinned entries persist in `~/.config/nothing/config.json`; launcher and edge island show pin/remove/clear controls. Text and image history watchers are started independently. |
 | Bar | Added a `light` brightness slot (click for slider, scroll to change) in the right bar. |
 | Keybinds | Fixed `SUPER+W` so it passes a space before the browser command. Added `ALT+Space` play/pause, `ALT+Next` / `ALT+Right` / `ALT+XF86AudioNext` next track, `ALT+Prior` / `ALT+Left` / `ALT+XF86AudioPrev` previous track, `ALT+Up` / `ALT+Down` volume, and `ALT+M` speaker mute/unmute. Mic mute moved to `ALT+SHIFT+M`. |
 | Hypr settings | Generated `input.lua`, `layout.lua`, `accent.lua` and `keybind-overrides.lua` are shipped as defaults; the installer copies them only if they do not already exist, so later Settings edits survive. |
@@ -267,10 +267,10 @@ Settings live in `~/.config/nothing/config.json`.
 
 ## Install
 
-Clone **this** repo, not the upstream one:
+Clone the maintained fork:
 
 ```bash
-git clone https://github.com/<your-account>/nought-linux.git
+git clone https://github.com/zudio-infosec/nought-linux.git
 cd nought-linux
 ./install
 ```
@@ -280,11 +280,12 @@ no symlinks). Whatever was already there is moved to `*.bak-<date>`.
 The installer detects `pacman` (Arch/EndeavourOS) or `apt`
 (Kali/Debian/Ubuntu) and installs the matching dependency set.
 
-On a fresh Kali machine and you want the app-choice prompts, run the
-interactive bootstrap from this same checkout:
+The main installer supports Arch/EndeavourOS and Debian-family systems
+(including Kali and Ubuntu). On a fresh Kali/Debian system, use the
+interactive bootstrap to choose the apps you want:
 
 ```bash
-git clone https://github.com/<your-account>/nought-linux.git
+git clone https://github.com/zudio-infosec/nought-linux.git
 cd nought-linux
 ./install-kali.sh
 ```
@@ -292,7 +293,11 @@ cd nought-linux
 It asks for terminal / file manager / browser / editor / IDE / image
 viewer / player / music player, installs what is missing, then installs
 the fixed configs and writes your choices to
-`~/.config/nothing/install-choices.sh`. It does not clone anything.
+`$XDG_CONFIG_HOME/nothing/install-choices.sh` when set, or
+`~/.config/nothing/install-choices.sh` otherwise. Existing
+applications are detected and offered as defaults. The installer keeps
+other installed file managers; it never removes packages as part of setup.
+`--yes` accepts the displayed defaults and does not trigger package removal.
 
 If you downloaded a ZIP/tarball, open a terminal in the extracted folder
 and run `./install` (or `./install-kali.sh` on Kali); no clone is needed.
@@ -307,7 +312,7 @@ and run `./install` (or `./install-kali.sh` on Kali); no clone is needed.
 | `--deps` | packages only |
 | `--files` | `~/.config` + theme, skip packages (use after a `git pull`) |
 | `--uninstall` | restore the backups (not packages) |
-| `--noconfirm` / `-y` | no prompts |
+| `--noconfirm` / `-y` | no prompts (the app-choice bootstrap accepts defaults) |
 | `./install-kali.sh` | interactive Kali app-choice bootstrap; uses the local checkout |
 
 After a `git pull`, run `./install --files` again to refresh the copies -

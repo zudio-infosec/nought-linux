@@ -5,9 +5,9 @@
 #   bash install-kali.sh --yes      same, defaults for every question
 #
 # What it does, in order: asks which terminal / file manager / browser /
-# editor / IDE / viewers you want, installs the ones that are missing (and
-# offers to purge the file managers you did not pick), installs the fixed
-# Kali/Debian dependencies from this checkout, copies the config, then
+# editor / IDE / viewers you want, installs the ones that are missing,
+# installs the fixed Kali/Debian dependencies from this checkout, copies
+# the config, then
 # points the config at your choices - keybinds, mime defaults, dock and
 # settings - so the rice uses them instead of its own default apps.
 #
@@ -96,7 +96,8 @@ CHOSEN_IDE=""; CHOSEN_IMAGE=""; CHOSEN_VIDEO=""; CHOSEN_MUSIC=""
 
 # A previous run's answers win over detection, so re-running does not
 # quietly reset an app you already chose.
-CHOOSEFILE="${HOME}/.config/nothing/install-choices.sh"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
+CHOOSEFILE="${CONF}/nothing/install-choices.sh"
 # shellcheck source=/dev/null
 [[ -f "$CHOOSEFILE" ]] && source "$CHOOSEFILE" && note "re-using answers from $CHOOSEFILE"
 
@@ -184,8 +185,8 @@ if [[ "$ASSUME_YES" != true ]]; then
     [[ "${go:-y}" =~ ^[Yy] ]] || { echo "  Aborted."; exit 0; }
 fi
 
-mkdir -p "${HOME}/.config/nothing"
-CHOSEFILE="${HOME}/.config/nothing/install-choices.sh"
+mkdir -p "${CONF}/nothing"
+CHOSEFILE="$CHOOSEFILE"
 {
     printf '# written by install-kali.sh, %s\n' "$(date +%F)"
     for c in TERMINAL FILES BROWSER TEXTEDITOR IDE IMAGE VIDEO MUSIC; do
@@ -426,43 +427,6 @@ note "settings written to $CFG"
 note "session entry (needs sudo)"
 sudo bash "$ROOT/scripts/install-session.sh"
 
-# ── Purge the file managers you did not pick ──────────────────────────
-KNOWN_FM=(thunar nautilus dolphin nemo pcmanfm caja konqueror krusader)
-unwanted=()
-for p in "${KNOWN_FM[@]}"; do
-    [[ "$p" == "$CHOSEN_FILES" ]] && continue
-    dpkg -s "$p" >/dev/null 2>&1 && unwanted+=("$p")
-done
-if ((${#unwanted[@]})); then
-    printf '\n  %sOther file managers installed:%s %s\n' "$DIM" "$RST" "${unwanted[*]}"
-    do_purge=false
-    if [[ "$ASSUME_YES" == true ]]; then
-        do_purge=true
-    else
-        read -r -p "  Purge them? [Y/n] " pr
-        [[ "${pr:-y}" =~ ^[Yy] ]] && do_purge=true || note "kept"
-    fi
-    if [[ "$do_purge" == true ]]; then
-        # A metapackage that depends on one of them blocks a plain purge;
-        # take the metapackage with it (its own deps are already present).
-        rm_pkgs=("${unwanted[@]}")
-        out=""
-        for _try in 1 2 3; do
-            if out="$(sudo apt-get purge -y "${rm_pkgs[@]}" 2>&1)"; then
-                note "purged: ${rm_pkgs[*]}"
-                break
-            fi
-            blockers="$(printf '%s\n' "$out" \
-                | sed -n 's/^ *\([a-z0-9][a-z0-9.+-]*\) : Depends:.*/\1/p' | sort -u)"
-            [[ -z "$blockers" ]] && { note "purge failed; left as is"; break; }
-            for b in $blockers; do
-                [[ " ${rm_pkgs[*]} " == *" $b "* ]] || rm_pkgs+=("$b")
-            done
-            note "also removing ${blockers//$'\n'/ } (metapackage depends on it)"
-        done
-    fi
-fi
-
 # ── Done ──────────────────────────────────────────────────────────────
 cat <<MSG
 
@@ -472,7 +436,7 @@ cat <<MSG
 
   or log out and pick "Nothing" in the session list.
 
-  Your choices are stored in ~/.config/nothing/install-choices.sh and are
+  Your choices are stored in $CHOOSEFILE and are
   re-used if you run this again. Change an app later in
   Settings > Dock > Default apps, or the same file.
 MSG
