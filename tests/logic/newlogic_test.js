@@ -28,12 +28,16 @@ function bind(src, root, env, only) {
 }
 
 // ── Config: one set of widget operations, two lists ───────────────────
-const registry = { group: id => ({ clock: "Time", clockDial: "Clock", clockLight: "Time", weather: "Weather", media: "Media" })[id] ?? "" };
+const registry = {
+    group: id => ({ clock: "Time", clockDial: "Clock", clockLight: "Time", weather: "Weather", media: "Media" })[id] ?? "",
+    meta: id => ({ size: id === "weather" ? "small" : "large" })
+};
 function config(widgets, lockWidgets) {
     const a = { widgets, lockWidgets, barLeft: [], barCentre: [], barRight: [] };
     const root = { saves: 0, save() { this.saves++; } };
-    bind(cfgSrc, root, { a, root, WidgetRegistry: registry },
-         ["hasWidget", "addWidget", "removeWidget", "toggleWidget", "chooseWidget", "moveWidget",
+    const isCell = x => x !== null && typeof x === "object" && !Array.isArray(x);
+    bind(cfgSrc, root, { a, root, WidgetRegistry: registry, isCell },
+         ["isCell", "widgetCell", "freeRow", "hasWidget", "addWidget", "removeWidget", "toggleWidget", "chooseWidget", "moveWidget",
           "_list", "barZone", "setBarZone", "barPlace", "barMove", "barZoneOf"]);
     return { a, root };
 }

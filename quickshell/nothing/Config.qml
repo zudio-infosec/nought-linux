@@ -725,7 +725,10 @@ Singleton {
         const list = (a[k] ?? []).slice();
         const at = group === ""
             ? -1
-            : list.findIndex(x => isCell(x) ? WidgetRegistry.group(x.id) === group : x === id);
+            : list.findIndex(x => {
+                const oldId = isCell(x) ? x.id : x;
+                return WidgetRegistry.group(oldId) === group;
+            });
         if (at >= 0) {
             if (isCell(list[at])) {
                 const old = list[at];
