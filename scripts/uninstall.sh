@@ -27,8 +27,21 @@ restore "$CONF/fontconfig"
 restore "$CONF/fastfetch"
 restore "$CONF/starship.toml"
 restore "$CONF/fish/conf.d/nothing.fish"
-# Only written when the user had none, so restoring means removing ours.
-restore "$CONF/fish/config.fish"
+# The installer only creates config.fish when there was no user file, so
+# there is normally no backup to restore. Remove it only while it still
+# exactly matches the shipped default; keep anything the user has changed.
+fish_config="$CONF/fish/config.fish"
+fish_backup="$(ls -1d "$fish_config".bak-* 2>/dev/null | sort | tail -1 || true)"
+if [[ -n "$fish_backup" ]]; then
+    rm -f "$fish_config"
+    mv "$fish_backup" "$fish_config"
+    echo "  restored <- $fish_backup"
+elif [[ -f "$fish_config" ]] && cmp -s "$ROOT/config/fish/config.fish" "$fish_config"; then
+    rm -f "$fish_config"
+    echo "  removed $fish_config (shipped default)"
+elif [[ -e "$fish_config" ]]; then
+    echo "  kept user file $fish_config"
+fi
 restore "$CONF/quickshell/nothing"
 restore "$CONF/scripts"
 restore "$CONF/theme"

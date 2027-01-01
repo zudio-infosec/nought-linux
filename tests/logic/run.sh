@@ -8,6 +8,7 @@ cd "$(dirname "$0")"
 S=../../quickshell/nothing/services
 bash -n ../../bootstrap.sh
 bash ../../bootstrap.sh --help >/dev/null
+bash ./uninstall_test.sh
 node ddc_test.js       "$S/Ddc.qml" | tail -1
 node night_test.js     "$S/NightLight.qml"
 node autostart_test.js "$S/Autostart.qml"
