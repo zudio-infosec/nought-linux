@@ -270,9 +270,10 @@ Settings live in `~/.config/nothing/config.json`.
 
 ### Install without cloning
 
-On Kali/Debian, this downloads the installer and a temporary source
-archive, then runs the interactive app-choice setup. It removes the
-temporary files when the installer exits:
+On Kali/Debian, this downloads the installer and a source archive, then
+runs the interactive app-choice setup. It keeps the small installer source
+under `~/.local/share/nought-linux` so the registered session launcher
+continues to work after bootstrap exits. The temporary download is removed.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/zudio-infosec/nought-linux/main/bootstrap.sh | bash
@@ -287,7 +288,9 @@ curl -fsSL https://raw.githubusercontent.com/zudio-infosec/nought-linux/main/boo
 
 The bootstrap uses HTTPS for the script and source archive, and does not
 run `git clone`. It still needs `curl`, `tar`, and the same `sudo` access
-as the normal installer.
+as the normal installer. It refuses to replace an existing
+`~/.local/share/nought-linux` directory unless that directory was created
+by this bootstrap.
 
 Clone the maintained fork:
 
@@ -365,7 +368,7 @@ Without SDDM, from a TTY:
 
 ```
 install                 distro-aware installer (pacman or apt)
-bootstrap.sh            HTTPS bootstrap; temporary archive, no git clone
+bootstrap.sh            HTTPS bootstrap; persistent launcher source, no git clone
 install-kali.sh         interactive Kali/Debian app-choice bootstrap
 hypr/                   Hyprland Lua config, wallpapers, generated settings
 quickshell/nothing/     the Quickshell shell and all screens

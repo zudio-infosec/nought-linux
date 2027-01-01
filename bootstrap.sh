@@ -49,6 +49,23 @@ tar --extract --gzip --file "$WORK/source.tar.gz" \
     exit 1
 }
 
+# The installer registers a session launcher that points back into the
+# source tree. Keep that tree after bootstrap exits so the session remains
+# runnable; only the downloaded archive and staging directory are temporary.
+DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+PERSISTENT_SRC="$DATA_HOME/nought-linux"
+mkdir -p "$DATA_HOME"
+if [[ -e "$PERSISTENT_SRC" && ! -f "$PERSISTENT_SRC/.nought-bootstrap-managed" ]]; then
+    echo "bootstrap: refusing to replace existing unmarked path: $PERSISTENT_SRC" >&2
+    echo "Move it aside, then run bootstrap again." >&2
+    exit 1
+fi
+rm -rf "$PERSISTENT_SRC"
+mkdir -p "$PERSISTENT_SRC"
+cp -a "$SRC"/. "$PERSISTENT_SRC"/
+touch "$PERSISTENT_SRC/.nought-bootstrap-managed"
+SRC="$PERSISTENT_SRC"
+
 if [[ "$MODE" == apps ]] || { [[ "$MODE" == auto ]] && command -v apt-get >/dev/null 2>&1; }; then
     if [[ "$MODE" == apps ]] && ! command -v apt-get >/dev/null 2>&1; then
         echo "bootstrap: --apps is for Kali/Debian systems with apt-get" >&2
