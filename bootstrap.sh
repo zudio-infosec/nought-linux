@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the installer from a temporary GitHub source archive; no git clone.
+# Run the installer from a GitHub source archive; no git clone.
 #
 #   curl -fsSL https://raw.githubusercontent.com/zudio-infosec/nought-linux/main/bootstrap.sh | bash
 #   curl -fsSL https://raw.githubusercontent.com/zudio-infosec/nought-linux/main/bootstrap.sh | bash -s -- --standard
@@ -28,6 +28,12 @@ case "${1:-}" in
     --apps) MODE=apps; shift ;;
     --standard) MODE=standard; shift ;;
 esac
+
+# With `curl ... | bash`, bash reads this script from stdin. Installer
+# prompts must read from the user's terminal instead of the exhausted pipe.
+if [[ ! -t 0 && -r /dev/tty ]]; then
+    exec </dev/tty
+fi
 
 command -v curl >/dev/null 2>&1 || { echo "bootstrap: curl is required" >&2; exit 1; }
 command -v tar >/dev/null 2>&1 || { echo "bootstrap: tar is required" >&2; exit 1; }
