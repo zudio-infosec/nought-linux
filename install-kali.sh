@@ -142,7 +142,11 @@ ask_app() {
     else
         local idx
         while :; do
-            read -r -p "  choice [Enter = ${def:-skip}]: " pick
+            if [[ -r /dev/tty ]]; then
+                read -r -p "  choice [Enter = ${def:-skip}]: " pick </dev/tty
+            else
+                read -r -p "  choice [Enter = ${def:-skip}]: " pick
+            fi
             [[ -z "$pick" ]] && { pick="$def"; break; }
             [[ "$pick" == 0 ]] && { pick="none"; break; }
             if [[ "$pick" =~ ^[0-9]+$ ]] && ((pick >= 1 && pick <= n)); then
@@ -181,7 +185,11 @@ for c in TERMINAL FILES BROWSER TEXTEDITOR IDE IMAGE VIDEO MUSIC; do
 done
 printf '\n'
 if [[ "$ASSUME_YES" != true ]]; then
-    read -r -p "  Set up with these? [Y/n] " go
+    if [[ -r /dev/tty ]]; then
+        read -r -p "  Set up with these? [Y/n] " go </dev/tty
+    else
+        read -r -p "  Set up with these? [Y/n] " go
+    fi
     [[ "${go:-y}" =~ ^[Yy] ]] || { echo "  Aborted."; exit 0; }
 fi
 
