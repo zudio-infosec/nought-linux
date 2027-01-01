@@ -3,9 +3,11 @@
 #
 #   scripts/fetch-logo.sh                          what is set now
 #   scripts/fetch-logo.sh arch                     the Arch mountain, in dots
+#   scripts/fetch-logo.sh kali                     Kali's built-in dragon, size-aware
+#   scripts/fetch-logo.sh auto                     detect the distro logo
 #   scripts/fetch-logo.sh nothing                  the Nothing mark, in dots
 #   scripts/fetch-logo.sh tamaki                   your own PNG, through kitty
-#   scripts/fetch-logo.sh alternate arch tamaki    a different one each run
+#   scripts/fetch-logo.sh alternate arch kali tamaki    take turns
 #
 # fastfetch loads exactly one config file and draws the logo named in it,
 # so pinning is a rewrite of that file's "logo" block, and alternating
@@ -24,8 +26,20 @@ STATE="${XDG_STATE_HOME:-$HOME/.local/state}/nothing/fetch-logo"
 
 valid() {
     case "$1" in
-        arch|nothing|tamaki) return 0 ;;
-        *) echo "fetch-logo: arch, nothing or tamaki, not '$1'" >&2; return 1 ;;
+        arch|kali|nothing|tamaki) return 0 ;;
+        *) echo "fetch-logo: arch, kali, nothing or tamaki, not '$1'" >&2; return 1 ;;
+    esac
+}
+
+detect_logo() {
+    local id="" release="${NOTHING_OS_RELEASE:-/etc/os-release}"
+    if [[ -r "$release" ]]; then
+        id="$(sed -n 's/^ID=//p' "$release" | head -1 | tr -d '\"' | tr '[:upper:]' '[:lower:]')"
+    fi
+    case "$id" in
+        kali) printf kali ;;
+        arch|endeavouros) printf arch ;;
+        *) printf nothing ;;
     esac
 }
 
@@ -34,20 +48,28 @@ valid() {
 # height that a text grid must not have.
 pin() {
     python3 - "$FILE" "$CONF" "$1" <<'PY'
-import io, os, sys
+import io, json, os, sys
 path, conf, want = sys.argv[1], sys.argv[2], sys.argv[3]
+conf = os.path.abspath(conf)
 src = io.open(path, encoding="utf-8").read()
 start = src.index('  "logo": {')
 end = src.index("\n  },", start) + len("\n  },")
 
-if want == "tamaki":
+if want == "kali":
+    new = '''  "logo": {
+    "type": "builtin",
+    "source": "Kali_small",
+    "color": { "1": "#ffffff" },
+    "padding": { "left": 1, "right": 2, "top": 1 }
+  },'''
+elif want == "tamaki":
     png = os.path.join(conf, "pngs/tamaki.png")
     if not os.path.isfile(png) or os.path.getsize(png) == 0:
         sys.stderr.write("no %s. Drop your PNG there first.\n" % png)
         raise SystemExit(1)
     new = '''  "logo": {
     "type": "kitty-direct",
-    "source": "~/.config/fastfetch/pngs/tamaki.png",
+    "source": %s,
     // A picture has to be told how many cells to occupy in both
     // directions. Give it only a height and fastfetch reserves too few
     // columns, and the image is drawn straight over the first column of
@@ -57,16 +79,17 @@ if want == "tamaki":
     "width": 36,
     "height": 17,
     "padding": { "left": 2, "right": 4, "top": 1 }
-  },'''
+  },''' % json.dumps(png)
 else:
+    logo_path = os.path.join(conf, "logos", want + ".txt")
     new = '''  "logo": {
     "type": "file",
-    "source": "~/.config/fastfetch/logos/%s.txt",
+    "source": %s,
     // $1 is a lit dot, $2 an unlit one. The grid carries its own size,
     // so no width or height here: giving one would stretch it.
     "color": { "1": "#ffffff", "2": "#262626" },
     "padding": { "left": 2, "right": 4, "top": 1 }
-  },''' % want
+  },''' % json.dumps(logo_path)
 
 io.open(path, "w", encoding="utf-8").write(src[:start] + new + src[end:])
 PY
@@ -74,7 +97,7 @@ PY
 
 case "${1:-}" in
     -h|--help)
-        sed -n '2,9p' "$0" | sed 's/^# \?//'
+        sed -n '2,10p' "$0" | sed 's/^# \?//'
         exit 0
         ;;
     "")
@@ -89,6 +112,13 @@ case "${1:-}" in
             echo arch
         fi
         exit 0
+        ;;
+    auto)
+        want="$(detect_logo)"
+        pin "$want"
+        printf '%s\n' "$want" > "$CONF/logo"
+        rm -f "$STATE"
+        echo "logo: $want (detected from /etc/os-release)"
         ;;
     alternate)
         shift

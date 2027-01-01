@@ -242,10 +242,11 @@ finely.
 ### A few more things
 
 - **fastfetch** in the same language as the rest: tracked capitals, one
-  red, and a dot-matrix logo rasterised from the real vector rather than
-  drawn by hand. `scripts/fetch-logo.sh` picks between the Arch mark, the
-  Nothing mark and your own PNG; `scripts/fetch-logo.sh alternate arch
-  tamaki` shows a different one each run
+  red, and a dot-matrix logo. Install detects the distro: Arch gets its
+  mark, Kali gets fastfetch's official `Kali_small` dragon in narrow
+  terminals and the full dragon in wide ones, and other systems get the
+  Nothing mark. `scripts/fetch-logo.sh` can pin or rotate Arch, Kali,
+  Nothing and personal PNG logos.
 - Optional **WARP** (1.1.1.1) tile in the control centre if `warp-cli` is
   installed - `./install` offers the AUR package `cloudflare-warp-bin`
 - On an Asus ROG machine, `./install` offers the three asus-linux tools.
@@ -279,6 +280,9 @@ That writes the rice into **your** config dirs as **copies** (rsync/cp,
 no symlinks). Whatever was already there is moved to `*.bak-<date>`.
 The installer detects `pacman` (Arch/EndeavourOS) or `apt`
 (Kali/Debian/Ubuntu) and installs the matching dependency set.
+It also picks the matching fastfetch logo; on Kali, the fish command uses
+the compact dragon below 100 columns and the full dragon at 100 columns
+or wider.
 
 The main installer supports Arch/EndeavourOS and Debian-family systems
 (including Kali and Ubuntu). On a fresh Kali/Debian system, use the
@@ -318,9 +322,12 @@ and run `./install` (or `./install-kali.sh` on Kali); no clone is needed.
 After a `git pull`, run `./install --files` again to refresh the copies -
 or let the shell do it: **Settings > System > Maintenance > Update**
 checks GitHub when you open that page, and offers a one-click apply
-once you're behind. Your `~/.config/nothing/config.json` and any edited
-`~/.config/hypr/*.lua` are kept; the installer only supplies defaults
-that are missing.
+once you're behind. Existing config paths are moved to timestamped
+`.bak-*` siblings before the refreshed files are copied. The user's
+`~/.config/nothing/config.json`, `custom.lua`, and generated Settings
+files (`input.lua`, `layout.lua`, `accent.lua`, `keybind-overrides.lua`)
+are kept in place; other tracked config files can be refreshed from the
+repo and their previous copies remain in the backups.
 
 Working on the shell itself? `./scripts/sync-live.sh` copies only what
 changed into `~/.config`, reloads the running shell once everything is

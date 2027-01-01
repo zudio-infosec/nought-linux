@@ -8,14 +8,15 @@
   // near-black, the way an unlit LED still shows on a Nothing panel.
   // logos/arch.txt is the real Arch mountain and logos/nothing.txt the
   // Nothing mark, both rasterised from their vectors by
-  // scripts/make-fetch-logos.sh rather than drawn by hand.
+  // scripts/make-fetch-logos.sh. Kali uses fastfetch's official built-in
+  // dragon so it stays crisp and compact in narrow terminals.
   //
   // scripts/fetch-logo.sh switches between them and your own PNG. It
   // rewrites the "logo" block below: fastfetch loads exactly one config
   // file, so the alternative would be three near-identical copies of
   // this one.
   //
-  // `fetch-logo.sh alternate arch tamaki` shows a different one each
+  // `fetch-logo.sh alternate arch kali tamaki` shows a different one each
   // run. That cannot live here at all, for the same reason: the file is
   // read once and names one logo. The list goes to
   // ~/.config/fastfetch/logo and fish/functions/fastfetch.fish reads it

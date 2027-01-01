@@ -9,11 +9,26 @@
 # call the binary, which is why the file is harmless to install.
 #
 #   scripts/fetch-logo.sh arch                 pin one
-#   scripts/fetch-logo.sh alternate arch tamaki   take turns
+#   scripts/fetch-logo.sh alternate arch kali tamaki   take turns
 function fastfetch --wraps fastfetch --description "fastfetch, rotating the logo when several are set"
-    set -l ff ~/.config/fastfetch
+    set -l config_home ~/.config
+    set -q XDG_CONFIG_HOME; and set config_home $XDG_CONFIG_HOME
+    set -l state_home ~/.local/state
+    set -q XDG_STATE_HOME; and set state_home $XDG_STATE_HOME
+    set -l ff $config_home/fastfetch
     set -l names (cat $ff/logo 2>/dev/null | string split -n ' ')
     set -l n (count $names)
+
+    if test $n -eq 1 && test "$names[1]" = kali
+        set -l cols (tput cols 2>/dev/null; or echo 80)
+        set -l mark Kali_small
+        if test $cols -ge 100
+            set mark Kali
+        end
+        command fastfetch --logo-type builtin --logo $mark \
+            --logo-padding-left 1 --logo-padding-right 2 $argv
+        return
+    end
 
     if test $n -lt 2
         command fastfetch $argv
@@ -23,7 +38,7 @@ function fastfetch --wraps fastfetch --description "fastfetch, rotating the logo
     # Which one is next. Kept out of the config so a run does not rewrite
     # a file you may be editing, and out of $ff so it is state, not
     # configuration.
-    set -l state ~/.local/state/nothing
+    set -l state $state_home/nothing
     mkdir -p $state
     set -l i (cat $state/fetch-logo 2>/dev/null | string trim)
     string match -qr '^[0-9]+$' -- "$i"; or set i 0
@@ -31,6 +46,15 @@ function fastfetch --wraps fastfetch --description "fastfetch, rotating the logo
     echo (math "($i + 1) % $n") >$state/fetch-logo
 
     switch $pick
+        case kali
+            set -l cols (tput cols 2>/dev/null; or echo 80)
+            set -l mark Kali_small
+            if test $cols -ge 100
+                set mark Kali
+            end
+            command fastfetch --logo-type builtin --logo $mark \
+                --logo-padding-left 1 --logo-padding-right 2 $argv
+            return
         case tamaki
             # A picture needs a box in both directions: given only a
             # height, fastfetch reserves too few columns and draws it

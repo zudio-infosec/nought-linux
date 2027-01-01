@@ -114,6 +114,10 @@ copy_tree "$ROOT/config/fontconfig" "$CONF/fontconfig"
 
 echo "-> ~/.config/fastfetch"
 copy_tree "$ROOT/config/fastfetch" "$CONF/fastfetch"
+if command -v fastfetch >/dev/null 2>&1; then
+    bash "$ROOT/scripts/fetch-logo.sh" auto \
+        || echo "  fastfetch logo left at its default; run scripts/fetch-logo.sh auto later" >&2
+fi
 
 echo "-> ~/.config/starship.toml"
 copy_file "$ROOT/config/starship.toml" "$CONF/starship.toml"
