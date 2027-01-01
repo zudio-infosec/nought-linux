@@ -241,12 +241,12 @@ finely.
 
 ### A few more things
 
-- **fastfetch** in the same language as the rest: tracked capitals, one
-  red, and a dot-matrix logo. Install detects the distro: Arch gets its
-  mark, Kali gets fastfetch's official `Kali_small` dragon in narrow
-  terminals and the full dragon in wide ones, and other systems get the
-  Nothing mark. `scripts/fetch-logo.sh` can pin or rotate Arch, Kali,
-  Nothing and personal PNG logos.
+- **fastfetch** in the same language as the rest: tracked capitals and
+  one red. Install detects the distro and uses Fastfetch's Arch, Debian,
+  or Kali logo on those systems; Kali uses `Kali_small` in narrow
+  terminals and the full dragon in wide ones. Other systems keep the
+  Nothing mark. `scripts/fetch-logo.sh` can pin or rotate these, Nothing,
+  and personal PNG logos.
 - Optional **WARP** (1.1.1.1) tile in the control centre if `warp-cli` is
   installed - `./install` offers the AUR package `cloudflare-warp-bin`
 - On an Asus ROG machine, `./install` offers the three asus-linux tools.

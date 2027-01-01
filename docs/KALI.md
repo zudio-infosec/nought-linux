@@ -24,7 +24,7 @@ the fixed configs from the checkout and never clones upstream.
 | AUR `qogir-icon-theme` | repo clone, dark variant, per-user |
 | `hyprshot` (script) | fetched from GitHub into `~/.local/bin` |
 | `fd` | `fdfind`, symlinked to `~/.local/bin/fd` |
-| fastfetch logo | Kali's built-in small dragon in narrow terminals; full dragon in wide terminals |
+| fastfetch logo | Kali's built-in small dragon in narrow terminals; full dragon in wide terminals. Debian and Arch use their matching Fastfetch logos. |
 | `dyndarkly`/`darkly-bin` Qt style | not packaged: `kdeglobals` falls back to Breeze |
 | `hyprcursor` | not packaged: Xcursor theme (Bibata) is used instead |
 | `whisper-cpp` | `whisper.cpp` (same `whisper-cli`) |

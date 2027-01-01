@@ -2,7 +2,8 @@
 # Pick the fastfetch logo, or have it take turns.
 #
 #   scripts/fetch-logo.sh                          what is set now
-#   scripts/fetch-logo.sh arch                     the Arch mountain, in dots
+#   scripts/fetch-logo.sh arch                     Fastfetch's Arch logo
+#   scripts/fetch-logo.sh debian                   Fastfetch's Debian logo
 #   scripts/fetch-logo.sh kali                     Kali's built-in dragon, size-aware
 #   scripts/fetch-logo.sh auto                     detect the distro logo
 #   scripts/fetch-logo.sh nothing                  the Nothing mark, in dots
@@ -26,8 +27,8 @@ STATE="${XDG_STATE_HOME:-$HOME/.local/state}/nothing/fetch-logo"
 
 valid() {
     case "$1" in
-        arch|kali|nothing|tamaki) return 0 ;;
-        *) echo "fetch-logo: arch, kali, nothing or tamaki, not '$1'" >&2; return 1 ;;
+        arch|debian|kali|nothing|tamaki) return 0 ;;
+        *) echo "fetch-logo: arch, debian, kali, nothing or tamaki, not '$1'" >&2; return 1 ;;
     esac
 }
 
@@ -38,6 +39,7 @@ detect_logo() {
     fi
     case "$id" in
         kali) printf kali ;;
+        debian) printf debian ;;
         arch|endeavouros) printf arch ;;
         *) printf nothing ;;
     esac
@@ -55,13 +57,14 @@ src = io.open(path, encoding="utf-8").read()
 start = src.index('  "logo": {')
 end = src.index("\n  },", start) + len("\n  },")
 
-if want == "kali":
+if want in ("arch", "debian", "kali"):
+    source = {"arch": "Arch", "debian": "Debian", "kali": "Kali_small"}[want]
     new = '''  "logo": {
     "type": "builtin",
-    "source": "Kali_small",
+    "source": %s,
     "color": { "1": "#ffffff" },
     "padding": { "left": 1, "right": 2, "top": 1 }
-  },'''
+  },''' % json.dumps(source)
 elif want == "tamaki":
     png = os.path.join(conf, "pngs/tamaki.png")
     if not os.path.isfile(png) or os.path.getsize(png) == 0:
@@ -109,7 +112,7 @@ case "${1:-}" in
         elif [[ ${#names[@]} -eq 1 ]]; then
             echo "${names[0]}"
         else
-            echo arch
+            echo auto
         fi
         exit 0
         ;;

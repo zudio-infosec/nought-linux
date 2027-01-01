@@ -46,6 +46,14 @@ function fastfetch --wraps fastfetch --description "fastfetch, rotating the logo
     echo (math "($i + 1) % $n") >$state/fetch-logo
 
     switch $pick
+        case arch
+            command fastfetch --logo-type builtin --logo Arch \
+                --logo-padding-left 1 --logo-padding-right 2 $argv
+            return
+        case debian
+            command fastfetch --logo-type builtin --logo Debian \
+                --logo-padding-left 1 --logo-padding-right 2 $argv
+            return
         case kali
             set -l cols (tput cols 2>/dev/null; or echo 80)
             set -l mark Kali_small

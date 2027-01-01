@@ -37,11 +37,17 @@ grep -q '"source": "Kali_small"' "$WORK/config/fastfetch/config.jsonc"
 printf 'ID=arch\n' >"$WORK/os-release"
 bash "$ROOT/scripts/fetch-logo.sh" auto >/dev/null
 [[ "$(cat "$WORK/config/fastfetch/logo")" == arch ]]
-grep -Fq "\"source\": \"$WORK/config/fastfetch/logos/arch.txt\"" "$WORK/config/fastfetch/config.jsonc"
+grep -q '"type": "builtin"' "$WORK/config/fastfetch/config.jsonc"
+grep -q '"source": "Arch"' "$WORK/config/fastfetch/config.jsonc"
+
+printf 'ID=debian\n' >"$WORK/os-release"
+bash "$ROOT/scripts/fetch-logo.sh" auto >/dev/null
+[[ "$(cat "$WORK/config/fastfetch/logo")" == debian ]]
+grep -q '"source": "Debian"' "$WORK/config/fastfetch/config.jsonc"
 
 printf 'ID=ubuntu\n' >"$WORK/os-release"
 bash "$ROOT/scripts/fetch-logo.sh" auto >/dev/null
 [[ "$(cat "$WORK/config/fastfetch/logo")" == nothing ]]
 grep -Fq "\"source\": \"$WORK/config/fastfetch/logos/nothing.txt\"" "$WORK/config/fastfetch/config.jsonc"
 
-echo 'fastfetch logo: Kali builtin, pinning and rotation work'
+echo 'fastfetch logo: distro detection, Kali sizing, pinning and rotation work'
