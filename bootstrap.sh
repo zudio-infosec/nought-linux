@@ -29,12 +29,6 @@ case "${1:-}" in
     --standard) MODE=standard; shift ;;
 esac
 
-# With `curl ... | bash`, bash reads this script from stdin. Installer
-# prompts must read from the user's terminal instead of the exhausted pipe.
-if [[ ! -t 0 && -r /dev/tty ]]; then
-    exec </dev/tty
-fi
-
 command -v curl >/dev/null 2>&1 || { echo "bootstrap: curl is required" >&2; exit 1; }
 command -v tar >/dev/null 2>&1 || { echo "bootstrap: tar is required" >&2; exit 1; }
 
@@ -77,7 +71,15 @@ if [[ "$MODE" == apps ]] || { [[ "$MODE" == auto ]] && command -v apt-get >/dev/
         echo "bootstrap: --apps is for Kali/Debian systems with apt-get" >&2
         exit 1
     fi
-    bash "$SRC/install-kali.sh" "$@"
+    if [[ -r /dev/tty ]]; then
+        bash "$SRC/install-kali.sh" "$@" </dev/tty
+    else
+        bash "$SRC/install-kali.sh" "$@"
+    fi
 else
-    bash "$SRC/install" "$@"
+    if [[ -r /dev/tty ]]; then
+        bash "$SRC/install" "$@" </dev/tty
+    else
+        bash "$SRC/install" "$@"
+    fi
 fi
